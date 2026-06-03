@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Core\Types.fs" />
+    <Compile Include="Core/Config.fs" />
+    <Compile Include="Core/ModelFilter.fs" />
+    <Compile Include="Core/ApiClient.fs" />
+    <Compile Include="Core/ModelQuery.fs" />
+    <Compile Include="Core/ConfigGenerator.fs" />
+    <Compile Include="TUI/Prototype.fs" />
+    <Compile Include="TUI/TerminalGui.fs" />
+    <Compile Include="TUI/Dashboard.fs" />
+    <Compile Include="TUI/EndpointPane.fs" />
+    <Compile Include="TUI/ModelPane.fs" />
+    <Compile Include="TUI/PreviewPane.fs" />
+    <Compile Include="TUI/EnvEditor.fs" />
+    <Compile Include="TUI/App.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Terminal.Gui" Version="2.4.3" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Core\TypesTests.fs" />
+    <Compile Include="Core/ConfigTests.fs" />
+    <Compile Include="Core/ModelFilterTests.fs" />
+    <Compile Include="TUI/TerminalGuiTests.fs" />
+    <Compile Include="TUI/DashboardTests.fs" />
+    <Compile Include="TUI/EndpointPaneTests.fs" />
+    <Compile Include="TUI/ModelPaneTests.fs" />
+    <Compile Include="TUI/PreviewPaneTests.fs" />
+    <Compile Include="TUI/EnvEditorTests.fs" />
+    <Compile Include="TUI/AppTests.fs" />
+    <Compile Include="Integration/EndToEndTests.fs" />
+    <Compile Include="Tests.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\OpenCodeAutoconfig\OpenCodeAutoconfig.fsproj" />
+  </ItemGroup>
+
+</Project>

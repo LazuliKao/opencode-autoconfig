@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OpenCodeAutoconfig/OpenCodeAutoconfig.fsproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OpenCodeAutoconfig.Tests/OpenCodeAutoconfig.Tests.fsproj" />
+  </Folder>
+</Solution>

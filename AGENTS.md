@@ -2,9 +2,10 @@
 
 ## Project Overview
 
-This project manages OpenCode AI assistant configuration by fetching available AI models from various API endpoints and generating the `opencode.jsonc` configuration file. It uses F# scripts (.fsx) for data processing and JSON manipulation.
+This project manages OpenCode AI assistant configuration by fetching available AI models from various API endpoints and generating the `opencode.jsonc` configuration file. It includes both legacy F# scripts (.fsx) and a modern .NET 10 TUI application built with Terminal.Gui v2.
 
-**Primary Language:** F# (.fsx files)  
+**Primary Language:** F# (.NET 10)  
+**UI Framework:** Terminal.Gui v2.4.3  
 **Configuration Format:** JSONC (JSON with Comments)  
 **Purpose:** Automate OpenCode model configuration management
 
@@ -20,6 +21,33 @@ dotnet fsi fetch-models.fsx
 
 # Option 2: Windows batch script
 fetch-models.cmd
+```
+
+### TUI Dashboard (Recommended)
+
+```bash
+# Build and run the TUI application
+dotnet run --project src/OpenCodeAutoconfig/OpenCodeAutoconfig.fsproj
+
+# Or build the solution first
+dotnet build OpenCodeAutoconfig.slnx
+dotnet run --project src/OpenCodeAutoconfig/OpenCodeAutoconfig.fsproj
+```
+
+The TUI provides a split-pane dashboard interface:
+- **Left pane**: Endpoint list (30% width)
+- **Right top**: Model list with filtering (70% width, 60% height)
+- **Right bottom**: Preview pane (70% width, 40% height)
+- **Bottom**: Status bar and Generate button
+
+### Running Tests
+
+```bash
+# Run all tests
+dotnet test tests/OpenCodeAutoconfig.Tests/OpenCodeAutoconfig.Tests.fsproj
+
+# Run with verbose output
+dotnet test --verbosity normal
 ```
 
 ### Prerequisites
@@ -209,8 +237,13 @@ with
 
 | File | Purpose |
 |------|---------|
-| `fetch-models.fsx` | Main script - fetches models from APIs |
-| `models.fsx` | Type definitions and model query logic |
+| `fetch-models.fsx` | Legacy script - fetches models from APIs |
+| `models.fsx` | Legacy type definitions and model query logic |
+| `OpenCodeAutoconfig.slnx` | .NET 10 solution file |
+| `src/OpenCodeAutoconfig/` | TUI application source |
+| `src/OpenCodeAutoconfig/Core/` | Domain logic modules (Types, Config, ApiClient, ModelFilter, ModelQuery, ConfigGenerator) |
+| `src/OpenCodeAutoconfig/TUI/` | Terminal.Gui v2 UI modules (App, Dashboard, EndpointPane, ModelPane, PreviewPane, EnvEditor) |
+| `tests/OpenCodeAutoconfig.Tests/` | xUnit test project |
 | `opencode.jsonc` | Generated OpenCode configuration |
 | `env.json` | API endpoint configuration (NOT committed) |
 | `env.json.example` | Template for env.json |
@@ -234,9 +267,23 @@ with
 
 ## Testing
 
-This project does not have automated tests. Manual verification:
+The TUI project has comprehensive automated tests using xUnit:
+
+```bash
+# Run all tests (91 tests)
+dotnet test tests/OpenCodeAutoconfig.Tests/OpenCodeAutoconfig.Tests.fsproj
+```
+
+Test coverage includes:
+- Core type definitions and config loading
+- Model filtering (whitelist/blacklist regex)
+- Model ID normalization
+- Config generation (provider replacement)
+- Terminal.Gui v2 wrapper functions
+- Dashboard, EndpointPane, ModelPane, PreviewPane, EnvEditor state transformations
+- End-to-end integration tests
+
+Legacy scripts can be verified manually:
 1. Run `dotnet fsi fetch-models.fsx`
 2. Verify `opencode.jsonc` is generated correctly
-3. Validate JSON structure
-4. Copy to OpenCode config directory
-5. Verify models appear in OpenCode model selector
+3. Copy to OpenCode config directory

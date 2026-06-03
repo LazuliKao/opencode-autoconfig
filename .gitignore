@@ -25,3 +25,7 @@ opencode.jsonc
 models.yml
 .fake
 models.json
+
+# Task management
+.sisyphus/
+/.vs
