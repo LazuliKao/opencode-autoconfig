@@ -191,11 +191,25 @@ type ContextOverflowType =
     | Fixed of int
     | DoubleOutput
 
+/// 计算修正后的 contextWindow 和 maxTokens
+let getAdjustedLimits (originalCtx: int) (originalOutput: int) (overflowType: ContextOverflowType) =
+    match overflowType with
+    | Default -> originalCtx, originalOutput
+    | DoubleOutput ->
+        let limit = originalCtx * 2
+
+        if originalCtx > 2 * originalOutput then
+            limit, originalOutput
+        else
+            originalCtx, originalOutput
+    | Fixed limit -> limit, originalOutput
+
 let requireFixContextOverflow (data: ModelData) (info: Models.ModelInfo) =
     match info with
-    | _ when info.name.Contains("mimo", StringComparison.OrdinalIgnoreCase) -> Fixed 200000
-    | _ when info.name.Contains("gemini", StringComparison.OrdinalIgnoreCase) -> DoubleOutput
-    | _ when info.name.Contains("deepseek-v4", StringComparison.OrdinalIgnoreCase) -> Fixed 250000
+    | _ when info.id.Contains("mimo", StringComparison.OrdinalIgnoreCase) -> Fixed 200000
+    | _ when info.id.Contains("gemini", StringComparison.OrdinalIgnoreCase) -> DoubleOutput
+    | _ when info.id.Contains("deepseek-v4", StringComparison.OrdinalIgnoreCase) -> Fixed 250000
+    | _ when info.id.Contains("step-", StringComparison.OrdinalIgnoreCase) -> Fixed 240000
     | _ -> Default
 
 let normalizeModelId (modelId: string) =
@@ -307,32 +321,24 @@ let replaceProvidersInConfig (configContent: string) (endpoints: (EndpointConfig
                     modelNode.Remove "provider" |> ignore
                     modelNode.Remove "experimental" |> ignore
 
-                    match requireFixContextOverflow model info with
+                    let overflowType = requireFixContextOverflow model info
+
+                    match overflowType with
                     | Default -> ()
-                    | DoubleOutput ->
+                    | _ ->
                         let originalCtx = modelNode.["limit"].["context"].AsValue().GetValue<int>()
                         let originalOutput = modelNode.["limit"].["output"].AsValue().GetValue<int>()
-                        let limit = originalCtx * 2
+                        let adjustedCtx, _ = getAdjustedLimits originalCtx originalOutput overflowType
 
                         printfn
-                            "Original context: %d, output: %d for model %s (overflow: %b)"
+                            "Original context: %d, output: %d for model %s (adjusted: %d)"
                             originalCtx
                             originalOutput
                             model.id
-                            (limit > originalCtx)
+                            adjustedCtx
 
-                        if originalCtx > 2 * originalOutput then
-                            modelNode["limit"]["context"] <- limit
-                    | Fixed limit ->
-                        let originalCtx = modelNode.["limit"].["context"].AsValue().GetValue<int>()
-                        let originalOutput = modelNode.["limit"].["output"].AsValue().GetValue<int>()
-
-                        printfn
-                            "Original context: %d, output: %d for model %s (overflow: %b)"
-                            originalCtx
-                            originalOutput
-                            model.id
-                            (limit > originalCtx)
+                        if adjustedCtx <> originalCtx then
+                            modelNode["limit"]["context"] <- adjustedCtx
 
                     match Models.getReasoningParams info with
                     | Some rp ->
@@ -425,8 +431,15 @@ let generateOmpModelsYml (endpoints: (EndpointConfig * ModelData[]) list) =
                     sb.AppendLine $"          output: {info.cost.output}" |> ignore
                     sb.AppendLine $"          cacheRead: 0" |> ignore
                     sb.AppendLine $"          cacheWrite: 0" |> ignore
-                    sb.AppendLine $"        contextWindow: {info.limit.context}" |> ignore
-                    sb.AppendLine $"        maxTokens: {info.limit.output}" |> ignore
+
+                    // 应用 contextWindow/maxTokens 修正
+                    let overflowType = requireFixContextOverflow model info
+
+                    let contextWindow, maxTokens =
+                        getAdjustedLimits info.limit.context info.limit.output overflowType
+
+                    sb.AppendLine $"        contextWindow: {contextWindow}" |> ignore
+                    sb.AppendLine $"        maxTokens: {maxTokens}" |> ignore
                 | None ->
                     sb.AppendLine $"        name: {model.id}" |> ignore
                     sb.AppendLine $"        reasoning: false" |> ignore
