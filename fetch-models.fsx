@@ -195,6 +195,7 @@ let requireFixContextOverflow (data: ModelData) (info: Models.ModelInfo) =
     match info with
     | _ when info.name.Contains("mimo", StringComparison.OrdinalIgnoreCase) -> Fixed 200000
     | _ when info.name.Contains("gemini", StringComparison.OrdinalIgnoreCase) -> DoubleOutput
+    | _ when info.name.Contains("deepseek-v4", StringComparison.OrdinalIgnoreCase) -> Fixed 250000
     | _ -> Default
 
 let normalizeModelId (modelId: string) =
@@ -409,8 +410,15 @@ let generateOmpModelsYml (endpoints: (EndpointConfig * ModelData[]) list) =
                 match Models.queryModelWithPriority (normalizeModelId model.id) 0.75 with
                 | Some info ->
                     sb.AppendLine $"        name: {info.name}" |> ignore
-                    sb.AppendLine $"        reasoning: {info.reasoning.ToString().ToLower()}" |> ignore
-                    let inputStr = info.modalities.input |> List.filter (fun m -> m = "text" || m = "image") |> String.concat ", "
+
+                    sb.AppendLine $"        reasoning: {info.reasoning.ToString().ToLower()}"
+                    |> ignore
+
+                    let inputStr =
+                        info.modalities.input
+                        |> List.filter (fun m -> m = "text" || m = "image")
+                        |> String.concat ", "
+
                     sb.AppendLine $"        input: [{inputStr}]" |> ignore
                     sb.AppendLine $"        cost:" |> ignore
                     sb.AppendLine $"          input: {info.cost.input}" |> ignore
@@ -548,8 +556,10 @@ let main () =
 
                 if deployOmp then
                     let ompConfigDir = Path.GetDirectoryName ompConfigPath
+
                     if not (Directory.Exists ompConfigDir) then
                         Directory.CreateDirectory ompConfigDir |> ignore
+
                     File.WriteAllText(ompConfigPath, ompYml)
                     printfn "Successfully deployed OMP models.yml to: %s" ompConfigPath
                 else
