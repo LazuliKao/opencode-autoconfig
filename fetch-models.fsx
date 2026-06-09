@@ -189,6 +189,7 @@ let fetchModels (baseUrl: string) (apiKey: string) =
 type ContextOverflowType =
     | Default
     | Fixed of int
+    | FixedIo of int * int
     | DoubleOutput
 
 /// 计算修正后的 contextWindow 和 maxTokens
@@ -203,13 +204,14 @@ let getAdjustedLimits (originalCtx: int) (originalOutput: int) (overflowType: Co
         else
             originalCtx, originalOutput
     | Fixed limit -> limit, originalOutput
+    | FixedIo(ctxLimit, outputLimit) -> ctxLimit, outputLimit
 
 let requireFixContextOverflow (data: ModelData) (info: Models.ModelInfo) =
     match info with
     | _ when info.id.Contains("mimo", StringComparison.OrdinalIgnoreCase) -> Fixed 200000
     | _ when info.id.Contains("gemini", StringComparison.OrdinalIgnoreCase) -> DoubleOutput
     | _ when info.id.Contains("deepseek-v4", StringComparison.OrdinalIgnoreCase) -> Fixed 250000
-    | _ when info.id.Contains("step-", StringComparison.OrdinalIgnoreCase) -> Fixed 240000
+    | _ when info.id.Contains("step-", StringComparison.OrdinalIgnoreCase) -> FixedIo(240000, 16000)
     | _ -> Default
 
 let normalizeModelId (modelId: string) =
