@@ -404,8 +404,15 @@ let generateOmpModelsYml (endpoints: (EndpointConfig * ModelData[]) list) =
 
     for endpoint, models in endpoints do
         let apiType = getOmpApiType endpoint.npm
+
+        let url =
+            match endpoint.npm with
+            | "@ai-sdk/open-responses" -> endpoint.baseUrl + "/v1/responses"
+            | "@ai-sdk/google" -> endpoint.baseUrl + "/v1beta"
+            | _ -> endpoint.baseUrl + "/v1"
+
         sb.AppendLine $"  {endpoint.key}:" |> ignore
-        sb.AppendLine $"    baseUrl: {endpoint.baseUrl}/v1" |> ignore
+        sb.AppendLine $"    baseUrl: {url}" |> ignore
         sb.AppendLine $"    apiKey: {endpoint.apiKey}" |> ignore
         sb.AppendLine $"    api: {apiType}" |> ignore
 
