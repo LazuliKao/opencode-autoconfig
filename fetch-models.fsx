@@ -208,6 +208,8 @@ let getAdjustedLimits (originalCtx: int) (originalOutput: int) (overflowType: Co
 
 let requireFixContextOverflow (data: ModelData) (info: Models.ModelInfo) =
     match info with
+    | _ when info.id.Contains("gpt-5.6", StringComparison.OrdinalIgnoreCase) -> Fixed 200000
+    | _ when info.id.Contains("gpt-6", StringComparison.OrdinalIgnoreCase) -> Fixed 200000
     | _ when info.id.Contains("mimo", StringComparison.OrdinalIgnoreCase) -> Fixed 200000
     | _ when info.id.Contains("gemini", StringComparison.OrdinalIgnoreCase) -> DoubleOutput
     | _ when info.id.Contains("deepseek-v4", StringComparison.OrdinalIgnoreCase) -> Fixed 250000
